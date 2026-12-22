@@ -1,0 +1,58 @@
+name: Native editor
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  editor:
+    name: ${{ matrix.os }} / Rust stable
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: experiments/native
+    env:
+      RUST_BACKTRACE: "1"
+      PYTHONUTF8: "1"
+      WN_SYNC_FIXTURES: ${{ github.workspace }}/target/wn-documents
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt --no-self-update
+      - name: Report target
+        run: rustc +stable -Vv
+      - name: Check formatting
+        run: cargo +stable fmt --all -- --check
+      - name: Build the native editor
+        run: cargo +stable build --release --locked --features mdsync --bin editor
+      - name: Test editing, storage, backups and sync
+        run: cargo +stable test --release --locked --features mdsync --lib
+      - name: Exercise the binary with 10,000 and 50,000 blocks
+        run: python markdown/ci_roundtrip.py
+      - name: Verify external edits, automatic write-back and reopen
+        run: cargo +stable test --release --locked --features mdsync --lib local::tests::synced::large_external_edits_round_trip -- --ignored --exact --nocapture
+      - name: Test Vim saves
+        if: runner.os == 'macOS'
+        run: cargo +stable test --release --locked --features mdsync --lib local::tests::synced::vim_real_file_saves -- --ignored --exact
+      - name: Lint editor and tests
+        run: cargo +stable clippy --release --locked --features mdsync --bin editor --lib --tests -- -D warnings

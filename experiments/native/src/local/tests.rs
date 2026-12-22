@@ -1219,6 +1219,10 @@ fn markdown_materialized_controls() {
 #[path = "sync_tests.rs"]
 mod synced;
 
+fn frame_requested(workspace: &mut Workspace) -> bool {
+    workspace.wants_frame()
+}
+
 #[test]
 fn rail_reverses_from_current_frame_and_releases_clock() {
     let dir = Temp::new();
@@ -1228,7 +1232,7 @@ fn rail_reverses_from_current_frame_and_releases_clock() {
         pointer(a, Pointer::Up, x, y);
     };
     tap(&mut app, 267., 24.);
-    assert!(app.collapsed && (&mut app).wants_frame());
+    assert!(app.collapsed && frame_requested(&mut app));
     (&mut app).advance(Duration::from_millis(56), false);
     let midway = app.gutter();
     assert!(midway > 1. && midway < SIDE);
@@ -1238,11 +1242,11 @@ fn rail_reverses_from_current_frame_and_releases_clock() {
     assert_eq!(midway, app.gutter());
     (&mut app).advance(Duration::from_millis(300), false);
     assert_eq!(app.gutter(), SIDE);
-    assert!(!(&mut app).wants_frame());
+    assert!(!frame_requested(&mut app));
     tap(&mut app, 267., 24.);
     (&mut app).advance(Duration::from_millis(1), true);
     assert_eq!(app.gutter(), 1.);
-    assert!(!(&mut app).wants_frame());
+    assert!(!frame_requested(&mut app));
 }
 #[test]
 fn motion_toggle_persists_and_editing_is_not_animated() {
@@ -1259,7 +1263,7 @@ fn motion_toggle_persists_and_editing_is_not_animated() {
     tap(&mut a, 725., 495.);
     assert!(a.prefs.reduce_motion);
     assert_eq!(a.motion.rise(), 0.);
-    assert!(!(&mut a).wants_frame());
+    assert!(!frame_requested(&mut a));
     key(&mut a, Key::Escape, false, false);
     tap(&mut a, 267., 24.);
     assert_eq!(a.gutter(), 1.);
@@ -1268,7 +1272,7 @@ fn motion_toggle_persists_and_editing_is_not_animated() {
     assert!(b.prefs.reduce_motion);
     b.activate(2);
     type_in(&mut b, "输入🌿");
-    assert!(!(&mut b).wants_frame());
+    assert!(!frame_requested(&mut b));
     assert_eq!(b.editor.editor.d.cell().s, "输入🌿");
 }
 #[test]
@@ -1289,6 +1293,6 @@ fn transient_hover_does_not_accumulate_or_resave_notes() {
     }
     assert!(a.motion.running());
     (&mut a).advance(Duration::from_millis(220), false);
-    assert!(!(&mut a).wants_frame());
+    assert!(!frame_requested(&mut a));
     assert!(!a.db.pending());
 }
