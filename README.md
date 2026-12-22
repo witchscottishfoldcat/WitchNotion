@@ -1,14 +1,42 @@
-# WitchNotion
+<p align="center">
+  <img src="experiments/native/artwork/app-icon.png" width="96" alt="WitchNotion cat in a witch hat">
+</p>
 
-WitchNotion 是基于 Rust 和 [WitchUI](https://github.com/witchscottishfoldcat/WitchUI) 的本地优先笔记应用。支持块编辑、页面树、全局搜索、Markdown 双向同步、原生高级格式、完整备份与交互动效。
+<h1 align="center">WitchNotion</h1>
 
-[当前编辑器源码](experiments/native/src/local) · [同步与冲突](docs/WitchNotion-markdown/M2-M3/README.md) · [备份与迁移](docs/WitchNotion-markdown/M4-M5/README.md) · [动效体验](docs/WitchNotion-markdown/Motion/README.md)
+<p align="center"><strong>A local-first block editor for macOS and Windows, built in Rust.</strong></p>
+<p align="center">
+  <a href="https://github.com/witchscottishfoldcat/WitchNotion/actions/workflows/native.yml"><img alt="Native editor CI" src="https://github.com/witchscottishfoldcat/WitchNotion/actions/workflows/native.yml/badge.svg?branch=main"></a>
+</p>
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#editing-in-two-apps">Markdown sync</a> ·
+  <a href="#performance">Performance</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-![WitchNotion 原生编辑器](docs/WitchNotion-markdown/M4-M5/garden.png)
+Write a note in blocks, edit the same text in Vim, then return to WitchNotion to arrange it in columns or link to a particular paragraph. Your workspace lives on your computer. You can write, search and back up your notes offline without an account.
 
-## 获取与运行
+![A garden journal in WitchNotion with side-by-side notes, a nested checklist, a merged table heading and a block link](docs/screenshots/garden-journal.png)
 
-使用子模块锁定 WitchUI 0.9.1 的对应提交。已克隆的仓库可以运行 `git submodule update --init --recursive` 补齐依赖。
+*Development preview. These screenshots show the native macOS app with sample notes. The interface is currently in Simplified Chinese.*
+
+## What you can do
+
+- **Write and rearrange.** Type `/` to insert a block, drag its handle to move it, or select across blocks to format text. Work with nested tasks, quotes, code, formulas, images, columns and tables.
+- **Connect your notes.** Nest pages in a tree, reference another page or copy a link to a specific block. Search the current page or the whole workspace.
+- **Edit outside the app.** Save ordinary text as UTF-8 Markdown. WitchNotion watches a dedicated folder, imports new files and checks competing edits against the last shared version.
+- **Back up and restore.** Create a portable workspace backup, restore into a separate directory and keep the previous workspace available.
+- **Adjust the workspace.** Choose an accent color, cover, text size and reading width. Enable reduced motion to skip transitions.
+
+| Personalization | Conflicting edits |
+| --- | --- |
+| [![Theme colors and cover choices](docs/screenshots/personalization.png)](docs/screenshots/personalization.png) | [![Conflict dialog comparing local and external text and offering to keep both versions](docs/WitchNotion-markdown/M2-M3/conflict.png)](docs/WitchNotion-markdown/M2-M3/conflict.png) |
+
+## Quick start
+
+Install stable Rust, Git and your platform's native build tools. On macOS, install Xcode Command Line Tools. On Windows, use the MSVC Rust toolchain, Visual Studio C++ Build Tools and the Windows SDK.
 
 ```sh
 git clone --recurse-submodules https://github.com/witchscottishfoldcat/WitchNotion.git
@@ -16,91 +44,79 @@ cd WitchNotion
 cargo run --manifest-path experiments/native/Cargo.toml --release --locked --features mdsync --bin editor
 ```
 
-使用当前稳定版 Rust 和目标平台的原生编译工具链。macOS 需要 Xcode Command Line Tools，Windows 原生构建需要 MSVC C++ 工具和 Windows SDK。当前应用的 Cargo 工作区在 `experiments/native`，仓库根目录保留早期 GPUI 原型。
+The current editor lives in [experiments/native](experiments/native). The root Cargo manifest builds an earlier GPUI experiment. If you cloned without submodules, run `git submodule update --init --recursive` to fetch the pinned version of [WitchUI](https://github.com/witchscottishfoldcat/WitchUI).
 
-## macOS 体验版
+<details>
+<summary>Build the macOS demo with the garden journal and large sample documents</summary>
 
-安装 Python 3 后，在仓库根目录执行以下命令。首次构建会下载并校验 SkiaSharp 的原生渲染库。Motion 使用独立的体验工作空间。
+From the repository root, run the following commands with Python 3 and the native tools installed. The first build downloads and verifies the macOS SkiaSharp library. The demo uses a separate workspace named WitchNotion Motion.
 
 ```sh
 WN_SYNC=1 WN_MOTION_PREVIEW=1 bash experiments/native/markdown/build.sh app
 open "dist/WitchNotion Motion.app"
 ```
 
-## 测试与数据
+</details>
+
+## Editing in two apps
+
+1. Create a page with **⌘N** on macOS or **Ctrl+N** on Windows. Add a paragraph and wait for **已同步到 MD** in the lower-right corner.
+2. Click that status, then **打开同步文件夹** (Open sync folder). Open the matching file in your preferred text editor, change a sentence and save. You can also copy an existing `.md` or `.markdown` file into the folder.
+3. Return to WitchNotion. Independent changes to separate blocks can merge automatically. If both apps changed the same block, **两份都保留** (Keep both) leaves the external file in place and creates a separate page for your local version.
+
+**Import MD** (`导入 MD`) creates a copy. The app only writes back inside the workspace's `Notes` folder. Sync here means local file synchronization. There is no hosted sync service.
+
+### What to take with you
+
+| What you want to keep | What to copy |
+| --- | --- |
+| Ordinary text and standard formatting | The Markdown file |
+| Published pages, images, block identities and advanced formatting | The entire synchronized `Notes/` directory, including `assets/` and the hidden `.witchnotion/` directory |
+| Everything, including unpublished edits, preferences, trash and recovery history | A full `.wnbackup` file from **备份与恢复** (Backup and restore) |
+
+Columns, merged cells, colors and internal links can require more information than standard Markdown carries. Other editors show these sections as readable fenced text. Keep the fence identifiers and numbered boundaries intact when editing. If the app cannot map a change safely, it stops writing that page and asks you to review it.
+
+The default workspace lives under `~/Library/Application Support/WitchNotion Vault` on macOS or `%LOCALAPPDATA%\WitchNotion Vault` on Windows. After a restore, use **Open sync folder** again to find the active copy. Backups contain plaintext notes and history. Store them privately and restore only trusted files.
+
+## Performance
+
+WitchNotion uses native windows and text rendering without an embedded browser. It decodes unchanged blocks near the viewport, retains edited blocks separately and runs file reconciliation off the input path. Animation frames stop when transitions finish.
+
+On an Apple M6 Mac, the 50,000-block document used **13.99 MB at idle**. In the short runs, the 95th percentile for input handling was **0.181 ms**. The same document reached **19.78 MB** during the longer runs.
+
+| Document | Scroll steps | Idle memory | Peak memory | Input P95 | Scroll P95 | Scroll CPU time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10,000 blocks | 180 | 14.14 MB | 17.94 MB | 0.212 ms | 1.641 ms | 182 ms |
+| 10,000 blocks | 1,800 | 14.26 MB | 20.91 MB | 0.117 ms | 1.340 ms | 1,551 ms |
+| 50,000 blocks | 180 | 13.99 MB | 15.11 MB | 0.181 ms | 1.624 ms | 197 ms |
+| 50,000 blocks | 1,800 | 13.99 MB | 19.78 MB | 0.238 ms | 1.291 ms | 1,283 ms |
+
+Each row summarizes three native window runs on macOS. Peak is the largest macOS physical footprint recorded through the jump edits. Other columns are medians across runs. CPU time is cumulative over the scroll segment. Input and scroll timings end when the display update call returns. They exclude monitor latency. Comparable Windows UI timings are still pending.
+
+[Method and reproduction steps](docs/benchmarks/README.md) · [180-step data](docs/benchmarks/short.csv) · [1,800-step data](docs/benchmarks/long.csv)
+
+## Architecture
+
+| Layer | Role | Source |
+| --- | --- | --- |
+| Native UI | WitchUI 0.9.1 uses AppKit and Core Graphics on macOS, and Win32, Direct2D and DirectWrite on Windows. The editor owns selection, IME composition and interaction state. | [Host](experiments/native/src/host.rs) · [Motion](experiments/native/src/local/transitions.rs) |
+| Document model | A compact row index addresses immutable Markdown spans and edited blocks. A height index locates the visible range. The macOS renderer reuses unchanged strips. | [Block store](experiments/native/src/store.rs) · [Rendering](experiments/native/src/local/tiles.rs) |
+| Local persistence | The save worker commits edited blocks and the corresponding write-back requests in one SQLite transaction. Search indexes are rebuilt on demand. | [Storage](experiments/native/src/local/storage.rs) |
+| Markdown and sync | The codec preserves unchanged source bytes. A worker checks file changes, compares local and external versions with a shared baseline, and verifies replacements. | [Codec](experiments/native/src/markdown) · [Sync](experiments/native/src/local/storage/sync) |
+| Recovery | A versioned manifest records file sizes and hashes. Restore verifies the files, database and native blocks in a fresh directory before switching workspaces. | [Backup format and restore](experiments/native/src/local/storage/pack.rs) |
+
+## Development
+
+Run these commands from the repository root to build and test the native editor with the locked dependency graph.
 
 ```sh
-cargo test --manifest-path experiments/native/Cargo.toml --release --locked --features mdsync --lib
+cd experiments/native
+cargo fmt --all -- --check
+cargo build --release --locked --features mdsync --bin editor
+cargo test --release --locked --features mdsync --lib
+cargo clippy --release --locked --features mdsync --bin editor --lib --tests -- -D warnings
 ```
 
-Markdown 正文可用外部编辑器修改。高级格式依赖隐藏目录 `.witchnotion`，跨工作空间迁移请用应用内的「备份与恢复」。仓库包含源码、示例和验证记录。文档中指向 `dist/` 的路径由本地构建生成。旧版实验压缩包未纳入仓库。
+[Native editor CI](.github/workflows/native.yml) also runs the compiled executable against generated Markdown documents, verifies external edits and write-back after reopening, and exercises Vim saves on macOS. These checks cover native builds and data integrity. Interactive typography, IME candidate placement and animation timing still benefit from hands-on testing.
 
-## 历史版本与实验
-
-### WitchNotion · 本地工作空间
-
-[启动 macOS 版](dist/WitchNotion%20Local.app) · [Windows x64](dist/WitchNotion%20Local.exe) · [使用、数据与测试说明](experiments/native/README-local.md)
-
-该阶段基于 WitchUI 0.9.1，支持页面树、SQLite 存储、自动保存、图片、富文本剪贴板、页面引用、备份恢复和全局搜索。使用 `cargo run --manifest-path experiments/native/Cargo.toml --release --locked --features local --bin editor` 启动。下方是历史原型与框架实验记录。
-
-## WitchUI 0.5 · 图层合成与图片特效
-
-[图层实验室](dist/WitchUI%20Studio%200.5.app) · [曲线画布](dist/WitchUI%20Canvas%200.5.app) · [开发说明](WitchUI/README.md) · [验收记录](docs/WitchUI-M2.md)
-
-进入 WitchUI 后执行 `cargo run --locked --release --features studio --example studio`。图层实验室可加载本地 PNG、JPEG 或 SVG 图案。
-
-## WitchUI 0.4 · 曲线画布
-
-[macOS 体验](dist/WitchUI%20Canvas%200.4.app) · [Windows x64](dist/WitchUI%20Canvas%200.4.exe) · [接口说明](WitchUI/README.md) · [M0 / M1 验证记录](docs/WitchUI-M0-M1.md)
-
-进入 WitchUI，运行 `cargo run --release --locked --features vector --example canvas`。画布支持滚轮缩放、自由平移、拖动节点、调整曲线和撤销重做。
-
-## WitchUI 0.3 · 多窗口与渲染预算
-
-[任务工作台](dist/WitchUI%20Desk%200.3.app) · [Windows x64](dist/WitchUI%20Desk%200.3.exe) · [开发指南](WitchUI/README.md) · [验收报告](docs/WitchUI-第三阶段.md)
-
-⌘N 或 Ctrl+N 打开独立工作台，⌘W 或 Ctrl+W 关闭当前窗口。示例修改保存在各自窗口的内存中。
-
-## WitchUI 0.2 · 通用布局与组件
-
-[开发指南](WitchUI/README.md) · [任务工作台](dist/WitchUI%20Desk.app) · [Windows x64](dist/WitchUI%20Desk.exe) · [验证报告](docs/WitchUI-第二阶段.md)
-
-进入 WitchUI 运行 `cargo run --release --locked --example desk`。示例提供一万条内存任务，可通过搜索、筛选、新建、编辑和切换行高体验控件。退出时修改会丢弃。
-
-## WitchUI 第一阶段
-
-[独立框架与示例](WitchUI/README.md) · [编辑器接入](experiments/native/README.md) · [性能验证](docs/WitchUI-第一阶段.md)
-
-WitchUI 是独立 Cargo 工作区。进入 WitchUI 目录运行 `cargo run --release --example queue`，即可打开 10,000 行任务队列。编辑器继续使用专用宿主，和示例共用绘制协议、原生渲染器及行高索引。
-
-## 早期 GPUI 原型
-
-macOS 的本地体验版使用 Rust、GPUI 0.3 和 gpdoc 0.4，在一个窗口中打开 10,000 个可编辑的顶层内容块。列表内部的条目、表格行和单元格都属于外层块。此阶段只验证编辑器。**关闭窗口即丢弃修改，重新启动会恢复示例文档。**
-
-## 体验
-
-双击 [WitchNotion.app](dist/WitchNotion.app)。工具栏可以跳到开头、第 1,000 块、第 5,000 块和末尾。跳转按当前文档顺序计算，示例正文里的原始编号不会随拖动自动修改。
-
-- 在空段落输入 `/` 打开块菜单，用方向键选择，回车插入。可用 `/table` 查找表格。图片命令插入内置流程图。可拖放本地图片或粘贴剪贴板图片，每次接受第一张，图片只保留在当前进程内。
-- 选中文字后通过浮动菜单设置粗体、斜体等格式。将指针移到块左侧拖动手柄排序。按 ⌘Z 撤销，⇧⌘Z 重做。为避免长时间输入造成历史无限增长，单人体验版保留最近 128 个撤销事务。
-- 页脚显示估算的首块位置、本帧参与排版的块数、最近一次文档变更通知到绘制的耗时及进程当前和峰值内存。耗时不包含输入法选词与硬件显示时间。macOS 内存取物理占用，单位为 MiB，约 800 毫秒刷新一次。
-
-## 实现与范围
-
-- [文档生成器](src/fixture.rs)构造中文段落、标题、富文本、清单、代码、引用、图片、折叠内容和普通表格。表格是编辑器的内容块，未接入多维数据库。
-- [视口](vendor/gpdoc/crates/gpdoc/src/viewport.rs)用累计高度定位可见范围，预留上下缓冲，测量后修正滚动锚点。复合块不拆开。整篇使用同一文档与撤销链。只有附近块构造排版元素，全文、位置索引和部分格式数据仍在内存中。
-- [文本映射](vendor/gpdoc/crates/gpdoc/src/buffer/projection.rs)针对单一无样式顶层文本修改更新偏移，复杂结构变化回退到重新投影。[输入与渲染](vendor/gpdoc/crates/gpdoc/src/layout/content.rs)保留全文坐标，以便光标、跨块选区和拖拽共享几何信息。
-- 参考并改编 [gpdoc](https://github.com/hhhjin/gpdoc/tree/4302faccb799c774c186a2cadc0e4e061635eb2e) 的原生示例、插件、菜单、块视图及示例图。选用的源码在 vendor/gpdoc，包含本地改动和 [MIT 许可](vendor/gpdoc/LICENSE)。图标许可见 [assets/licenses](assets/licenses)。本阶段用 GPUI 本身的控件，尚未引入后续页面树和业务表格的组件库。
-- 只在 Apple Silicon macOS 上构建。Windows、真实拼音输入法的候选窗定位、持续滚动的大型跨屏拖拽以及长时间编辑稳定性仍需验证。
-
-## 构建与验证
-
-使用支持 Rust 2024 的稳定工具链和 macOS Command Line Tools，开启 GPUI 的运行时着色器编译。可执行以下命令。
-
-```sh
-cargo test --release --locked -p witchnotion -- --test-threads=1
-cargo run --release --locked -p witchnotion --features probe
-./scripts/package-macos.sh
-```
-
-第二条命令在独立窗口自动完成 5 次定位和 150 次单字编辑，输出逐帧原始数据后自行退出。打包脚本不启用 probe，只做本地签名。第一次体验请直接打开 dist 中的应用。
+[Chinese engineering notes](README.zh-CN.md) · [Storage design](docs/WitchNotion-markdown/README.md) · [Third-party notices](experiments/native/licenses) · [Markdown dependencies](experiments/native/markdown/licenses) · [Sync dependencies](experiments/native/markdown/sync-licenses)
