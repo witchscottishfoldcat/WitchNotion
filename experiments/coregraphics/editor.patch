@@ -1,0 +1,399 @@
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -2893,6 +2893,7 @@
+  "gpui_platform_macos",
+  "gpui_platform_web",
+  "gpui_platform_windows",
++ "gpui_renderer_wgpu",
+ ]
+ 
+ [[package]]
+@@ -3004,8 +3005,6 @@
+ [[package]]
+ name = "gpui_platform_macos"
+ version = "0.3.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c824aeadb7d718d6407c7cb61912844a89e948085419446b641af737657d3afd"
+ dependencies = [
+  "accesskit",
+  "accesskit_macos",
+@@ -3120,6 +3119,7 @@
+  "find-msvc-tools",
+  "gpui",
+  "gpui_util",
++ "image",
+  "itertools 0.14.0",
+  "log",
+  "parking_lot",
+@@ -3138,6 +3138,7 @@
+  "etagere",
+  "gpui",
+  "gpui_util",
++ "image",
+  "itertools 0.14.0",
+  "js-sys",
+  "log",
+@@ -7758,7 +7759,7 @@
+ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
+ 
+ [[package]]
+-name = "witchnotion"
++name = "witch-cg"
+ version = "0.1.0"
+ dependencies = [
+  "gpdoc",
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,4 +1,5 @@
+ [workspace]
++exclude = ["platform"]
+ resolver = "3"
+ members = ["vendor/gpdoc/crates/*", "vendor/gpdoc/plugins/*"]
+ default-members = ["."]
+@@ -58,7 +59,7 @@
+ gpdoc-plugin-underline = { path = "vendor/gpdoc/plugins/underline", version = "0.3.0", default-features = false }
+ 
+ [package]
+-name = "witchnotion"
++name = "witch-cg"
+ version = "0.1.0"
+ edition = "2024"
+ publish = false
+@@ -112,4 +113,12 @@
+ gpui = {workspace=true,features=["test-support"]}
+ 
+ [features]
++pixels=["gpui_platform/test-support","gpui/test-support"]
+ probe = []
++
++[build-dependencies]
++serde_json = "1"
++
++
++[patch.crates-io]
++gpui_platform_macos={path="platform"}
+--- a/src/demo.rs
++++ b/src/demo.rs
+@@ -155,7 +155,6 @@
+ }
+ 
+ pub fn run(app: gpui::Application, setup: impl FnOnce(&mut gpui::App) + 'static) {
+-    use gpdoc::DocumentSource;
+     #[cfg(not(target_family = "wasm"))]
+     use gpui::TaskExt;
+     use gpui::{
+@@ -166,15 +165,13 @@
+         setup(cx);
+         let config = editor_config();
+         let bounds = Bounds::centered(None, size(px(1040.), px(816.)), cx);
+-        let editor = config
+-            .open(DocumentSource::Json(&crate::fixture::document()), cx)
+-            .expect("open demo document");
++        let editor = crate::lab::open(&config, cx);
+         let window = cx.open_window(
+             WindowOptions {
+                 window_bounds: Some(WindowBounds::Windowed(bounds)),
+                 window_min_size: Some(size(px(710.), px(480.))),
+                 titlebar: Some(TitlebarOptions {
+-                    title: Some("WitchNotion".into()),
++                    title: Some("WitchNotion · Core Graphics".into()),
+                     ..Default::default()
+                 }),
+                 ..Default::default()
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,11 +1,18 @@
+ mod attachments;
+ mod chrome;
+ mod demo;
++#[cfg(test)]
+ mod fixture;
+ #[cfg(feature = "probe")]
+ mod probe;
+ 
++mod lab;
+ fn main() {
++    #[cfg(feature = "probe")]
++    {
++        lab::START.set(std::time::Instant::now()).unwrap();
++        lab::snap("entry");
++    }
+     demo::run(gpui_platform::application(), |cx| {
+         #[cfg(target_os = "macos")]
+         {
+--- a/src/probe.rs
++++ b/src/probe.rs
+@@ -4,7 +4,24 @@
+ use std::time::Instant;
+ const TARGETS: [usize; 5] = [1, 5000, 10000, 1000, 1];
+ pub fn start(view: Entity<EditorView>, w: &mut Window) {
+-    w.on_next_frame(move |w, c| go(view, w, c, 0));
++    w.on_next_frame(move |w, c| {
++        crate::lab::snap("first");
++        w.spawn(c, async move |c| {
++            c.background_executor()
++                .timer(std::time::Duration::from_millis(1500))
++                .await;
++            c.update(|w, c| {
++                crate::lab::snap("idle");
++                if std::env::var("MODE").as_deref() == Ok("short") {
++                    c.quit();
++                    return;
++                }
++                go(view, w, c, 0)
++            })
++            .unwrap();
++        })
++        .detach();
++    });
+ }
+ fn go(view: Entity<EditorView>, w: &mut Window, c: &mut App, round: usize) {
+     if round == TARGETS.len() {
+@@ -17,8 +34,8 @@
+                     .starts_with(&"测".repeat(if i == 0 { 60 } else { 30 }))
+             );
+         }
+-        println!("OK,{}", crate::chrome::memory());
+-        c.quit();
++        crate::lab::snap("edited");
++        scroll(view, w, c, 0);
+         return;
+     }
+     crate::chrome::jump(&view, TARGETS[round], w, c);
+@@ -43,6 +60,13 @@
+             assert!(bounds.bottom() > px(49.) && bounds.top() < w.viewport_size().height - px(34.));
+             assert!(e.viewport_info().1 < 150);
+         });
++        #[cfg(feature = "pixels")]
++        if let Ok(prefix) = std::env::var("SHOT") {
++            let img = w.render_to_image().expect("bitmap snapshot");
++            let (x, y) = img.dimensions();
++            println!("PIXELS,{round},{x},{y}");
++            img.save(format!("{prefix}-{round}.png")).unwrap();
++        }
+         step(view, w, c, round, 0)
+     });
+ }
+@@ -58,7 +82,40 @@
+         if k < 29 {
+             step(view, w, c, round, k + 1)
+         } else {
+-            go(view, w, c, round + 1)
++            {
++                crate::lab::snap(&format!("e{}", round + 1));
++                go(view, w, c, round + 1)
++            }
+         }
+     });
+ }
++fn scroll(v: Entity<EditorView>, w: &mut Window, c: &mut App, k: usize) {
++    use gpui::{InputEvent, ScrollDelta, ScrollEvent, ScrollSource, TouchPhase, point};
++    if k == 80 {
++        crate::lab::snap("scrolled");
++        let i = v.read(c).viewport_info().0;
++        assert!(i > 100);
++        println!("TOP,{i}");
++        let json = v.read(c).editor().document().to_json().unwrap();
++        std::fs::write(std::env::var("OUT").unwrap_or("last.json".into()), json).unwrap();
++        println!("OK");
++        c.quit();
++        return;
++    }
++    let t = Instant::now();
++    w.dispatch_event(
++        ScrollEvent {
++            position: point(px(360.), px(270.)),
++            delta: ScrollDelta::Pixels(point(px(0.), px(-208.))),
++            modifiers: Default::default(),
++            touch_phase: TouchPhase::Moved,
++            source: ScrollSource::Pointer,
++        }
++        .to_platform_input(),
++        c,
++    );
++    w.on_next_frame(move |w, c| {
++        println!("SCROLL,{k},{:.3}", t.elapsed().as_secs_f64() * 1000.);
++        scroll(v, w, c, k + 1)
++    });
++}
+--- a/src/tests.rs
++++ b/src/tests.rs
+@@ -262,3 +262,33 @@
+         })
+     });
+ }
++
++#[test]
++fn identical_128_step_history() {
++    let config = editor_config();
++    let mut e = gpdoc::Editor::from_json(&config, &document()).unwrap();
++    let mut before = Vec::new();
++    for i in 0..150 {
++        let ix = [0, 4999, 9999, 999][i % 4];
++        let at = 1 + e.document().blocks()[..ix]
++            .iter()
++            .map(|n| n.size())
++            .sum::<usize>();
++        e.select(Selection::caret(DocPos(at))).unwrap();
++        before.push((ix, e.document().blocks()[ix].text_content(), e.selection()));
++        e.insert_text("测").unwrap();
++        e.trim_undo(128);
++    }
++    let after = e.document().to_json().unwrap();
++    for (ix, text, sel) in before[22..].iter().rev() {
++        e.undo().unwrap();
++        assert_eq!(&e.document().blocks()[*ix].text_content(), text);
++        assert_eq!(&e.selection(), sel);
++    }
++    assert!(e.undo().is_err());
++    for _ in 0..128 {
++        e.redo().unwrap();
++    }
++    assert!(e.redo().is_err());
++    assert_eq!(e.document().to_json().unwrap(), after);
++}
+--- a/vendor/gpdoc/crates/gpdoc/src/buffer/projection.rs
++++ b/vendor/gpdoc/crates/gpdoc/src/buffer/projection.rs
+@@ -24,7 +24,7 @@
+ pub(crate) struct FormatSpan {
+     pub byte_end: usize,
+     pub utf16_end: usize,
+-    pub format: TextFormat,
++    pub format: Rc<TextFormat>,
+ }
+ 
+ struct HighlightedBlock {
+@@ -273,18 +273,16 @@
+             return;
+         }
+         self.text.push_str(text);
+-        let span = FormatSpan {
+-            byte_end: self.text.len(),
+-            utf16_end: self.len() + text.encode_utf16().count(),
+-            format,
+-        };
+-        if let Some(last) = self.formats.last_mut()
+-            && last.format == span.format
+-        {
+-            *last = span;
+-        } else {
+-            self.formats.push(span);
+-        }
++        let byte_end=self.text.len();
++        let utf16_end=self.len()+text.encode_utf16().count();
++        if let Some(last)=self.formats.last_mut() && *last.format==format {
++            last.byte_end=byte_end;
++            last.utf16_end=utf16_end;
++            return;
++        }
++        let shared=self.formats.iter().rev().take(24).find(|v|*v.format==format)
++            .map(|v|Rc::clone(&v.format)).unwrap_or_else(||Rc::new(format));
++        self.formats.push(FormatSpan{byte_end,utf16_end,format:shared});
+     }
+ 
+     pub fn len(&self) -> usize {
+--- a/vendor/gpdoc/crates/gpdoc-core/src/editor/mod.rs
++++ b/vendor/gpdoc/crates/gpdoc-core/src/editor/mod.rs
+@@ -99,9 +99,37 @@
+     selection: Selection,
+ }
+ 
++struct Restore {
++    root:std::sync::Weak<crate::model::NodeData>,
++    node:Node,
++    at:Option<usize>,
++    selection:Selection
++}
++impl Restore {
++ fn new(s:Snapshot,at:Option<usize>)->Self {
++    let node=match at {Some(i)=>s.doc.blocks()[i].clone(),None=>s.doc.root().clone()};
++    Self{root:s.doc.root().weak(),node,at,selection:s.selection}
++ }
++ fn restore(&self,s:&mut Snapshot) {
++    let root=Node::retained(&self.root).unwrap_or_else(||match self.at {
++       Some(i)=>s.doc.root().copy(s.doc.root().content.replace_child(i,self.node.clone())),
++       None=>self.node.clone()
++    });
++    s.doc=Document::restored(root);
++    s.selection=self.selection;
++    s.stored_marks=None;
++ }
++}
++fn single_block(a:&Document,b:&Document)->Option<usize> {
++ let x=a.blocks();let y=b.blocks();
++ if x.len()<256 || x.len()!=y.len() || !a.root().same_markup(b.root()){return None}
++ let mut changed=x.iter().zip(y).enumerate().filter(|(_, (l,r))|!l.ptr_eq(r));
++ let first=changed.next()?.0;
++ changed.next().is_none().then_some(first)
++}
+ struct HistoryEntry {
+-    before: Snapshot,
+-    after: Snapshot,
++    before: Restore,
++    after: Restore,
+     forward: PositionMap,
+     backward: PositionMap,
+ }
+@@ -369,7 +397,7 @@
+         let start = self
+             .undo
+             .iter()
+-            .rposition(|entry| entry.before.doc.root().ptr_eq(snapshot.root()))?;
++            .rposition(|entry| entry.before.root.ptr_eq(&snapshot.root().weak()))?;
+         let mut map = PositionMap::default();
+         for entry in &self.undo[start..] {
+             map.append(entry.forward.clone());
+@@ -542,9 +570,10 @@
+         let revision = self.next_revision()?;
+         let after = draft.state.clone();
+         let before = std::mem::replace(&mut self.state, draft.state);
++        let at=single_block(&before.doc,&after.doc);
+         self.undo.push(HistoryEntry {
+-            before,
+-            after,
++            before:Restore::new(before,at),
++            after:Restore::new(after,at),
+             forward: draft.map.clone(),
+             backward: draft.map.inverse(),
+         });
+@@ -561,7 +590,7 @@
+         let revision = self.next_revision()?;
+         let entry = self.undo.pop().ok_or(Error::NoHistory)?;
+         let plugin_states = self.state.plugin_states.clone();
+-        self.state = entry.before.clone();
++        entry.before.restore(&mut self.state);
+         self.state.plugin_states = plugin_states;
+         self.state.stored_marks = None;
+         self.revision = revision;
+@@ -578,7 +607,7 @@
+         let revision = self.next_revision()?;
+         let entry = self.redo.pop().ok_or(Error::NoHistory)?;
+         let plugin_states = self.state.plugin_states.clone();
+-        self.state = entry.after.clone();
++        entry.after.restore(&mut self.state);
+         self.state.plugin_states = plugin_states;
+         self.state.stored_marks = None;
+         self.revision = revision;
+--- a/vendor/gpdoc/crates/gpdoc-core/src/model/document.rs
++++ b/vendor/gpdoc/crates/gpdoc-core/src/model/document.rs
+@@ -40,6 +40,7 @@
+ }
+ 
+ impl Document {
++ pub(crate) fn restored(root:Node)->Self{Self{root}}
+     pub fn root(&self) -> &Node {
+         &self.root
+     }
+--- a/vendor/gpdoc/crates/gpdoc-core/src/model/node.rs
++++ b/vendor/gpdoc/crates/gpdoc-core/src/model/node.rs
+@@ -78,6 +78,10 @@
+ 
+ #[derive(Clone, Debug)]
+ pub struct Node(Arc<NodeData>);
++impl Node {
++    pub(crate) fn weak(&self)->std::sync::Weak<NodeData> {Arc::downgrade(&self.0)}
++    pub(crate) fn retained(p:&std::sync::Weak<NodeData>)->Option<Self> {p.upgrade().map(Self)}
++}
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct TextRun {

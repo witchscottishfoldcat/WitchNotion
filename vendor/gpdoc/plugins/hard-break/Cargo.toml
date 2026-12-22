@@ -1,0 +1,13 @@
+[package]
+name = "gpdoc-plugin-hard-break"
+version = "0.3.0"
+edition.workspace = true
+documentation.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+readme.workspace = true
+description = "Hard break plugin for the gpdoc rich-text editor"
+
+[dependencies]
+gpdoc-plugin.workspace = true

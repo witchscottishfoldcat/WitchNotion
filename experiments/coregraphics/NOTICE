@@ -1,0 +1,4 @@
+WitchNotion CG is a local macOS prototype. It modifies gpui_platform_macos
+0.3.0 (Zed Industries, Apache-2.0) by replacing the window renderer and its
+diagnostics with a CPU/CGImage implementation. It uses GPUI's atlas interfaces
+and includes changes to the gpdoc core, styles and demo under the MIT license.

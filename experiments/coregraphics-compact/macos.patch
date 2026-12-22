@@ -1,0 +1,49 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -328,3 +328,8 @@
+ [lints.rust.unexpected_cfgs]
+ level = "allow"
+ priority = 0
++
++[workspace]
++
++[dependencies.foreign-types]
++version="0.5"
+--- a/src/gpui_platform_macos.rs
++++ b/src/gpui_platform_macos.rs
+@@ -15,7 +15,7 @@
+ #[cfg(feature = "screen-capture")]
+ mod screen_capture;
+ 
+-use gpui_platform_apple::metal_renderer as renderer;
++mod renderer;
+ 
+ pub mod metal_renderer {
+     pub use gpui_platform_apple::metal_renderer::SurfaceBounds;
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -1240,6 +1240,9 @@
+                 .load_ptr::<*mut c_void>(&*native_window)
+                 .write(Rc::into_raw(window.0.clone()).cast_mut().cast());
+             let _: () = msg_send![native_window, setDelegate: native_window];
++            // The compositor publishes sRGB images. Match the backing store to them.
++            let srgb: *mut AnyObject = msg_send![class!(NSColorSpace), sRGBColorSpace];
++            let _: () = msg_send![native_window, setColorSpace: srgb];
+             (*native_view)
+                 .class()
+                 .instance_variable(WINDOW_STATE_IVAR)
+@@ -2321,13 +2324,7 @@
+         let window = state.native_window();
+         let screen: *mut AnyObject = unsafe { msg_send![state.native_window, screen] };
+         let frame = window.frame();
+-        let layer = state.renderer.layer().map(|layer| {
+-            let drawable_size = layer.drawableSize();
+-            serde_json::json!({
+-                "drawable_size": [drawable_size.width, drawable_size.height],
+-                "contents_scale": layer.contentsScale(),
+-            })
+-        });
++        let layer = state.renderer.diagnostics();
+         serde_json::json!({
+             "window_number": window.windowNumber(),
+             "occlusion_state_visible": window

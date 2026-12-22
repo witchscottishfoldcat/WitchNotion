@@ -1,0 +1,13 @@
+[package]
+name = "queue-demo"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[workspace]
+[lib]
+crate-type = ["staticlib"]
+[dependencies]
+ui-core-study = { path = "../core" }
+[profile.release]
+panic = "abort"
+codegen-units = 1

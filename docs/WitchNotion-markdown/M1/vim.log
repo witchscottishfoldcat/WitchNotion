@@ -1,0 +1,2 @@
+Vim backupcopy=yes file ID changed=False, external + local + reimport + no-clobber PASS
+Vim backupcopy=no file ID changed=True, external + local + reimport + no-clobber PASS

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WitchNotion · 中文排版实测</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f8fb;color:#202a3e;font:15px/1.65 -apple-system,"PingFang SC",sans-serif;margin:0 auto;max-width:1140px;padding:44px 24px}
+h1{font-size:29px;margin:0 0 6px}h2{font-size:19px;margin:28px 0 8px}
+p{color:#475467;margin:6px 0 15px}a{color:#1256be;text-underline-offset:4px}
+label{cursor:pointer}input{accent-color:#1457cb}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(226px,1fr));gap:12px;margin:14px 0}
+article{border:1px solid #dde4f0;background:white;border-radius:14px;padding:15px 0;display:grid;justify-items:center}
+article:last-child{border-color:#76a4ee}strong{font-size:16px}small{color:#52617a}
+figure{position:relative;width:220px;height:246px;overflow:hidden;margin:6px 0}
+img{position:absolute;left:-345px;top:-161px;width:1190px;max-width:none;height:785px}
+input:checked~section figure:after{position:absolute;left:12px;inset-block:10px;content:"";width:1px;background:#82abfe}
+div{overflow-x:auto}table{font-size:14px;border-collapse:collapse;min-width:705px;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;border-bottom:1px solid #dce3ee;padding:9px 8px}td:first-child,th:first-child{text-align:left}tr:last-child{color:#0b57d0}
+</style>
+<main>
+<h1>WitchNotion · 中文排版实测</h1>
+<p>同一份中文样文，正文 16 点，行高 24 点。下方直接显示四张原生窗口截图的局部，点击查看整张截图。建议浏览器使用 100% 缩放。</p>
+<input id="line" type="checkbox" checked> <label for="line">显示行首参考线</label>
+<section>
+<article><strong>1　原版</strong><small>系统界面字体</small><a href="key-0.png"><figure><img src="key-0.png" alt="系统字体原图"></figure></a><b>91 / 111 同列</b></article>
+<article><strong>2　苹方简体</strong><small>PingFang SC</small><a href="key-1.png"><figure><img src="key-1.png" alt="苹方原图"></figure></a><b>96 / 111 同列</b></article>
+<article><strong>3　思源黑体</strong><small>Source Han Sans CN</small><a href="key-2.png"><figure><img src="key-2.png" alt="思源黑体原图"></figure></a><b>96 / 111 同列</b></article>
+<article><strong>4　苹方校正</strong><small>只微调行首汉字的绘制位置</small><a href="key-3.png"><figure><img src="key-3.png" alt="校正后的苹方原图"></figure></a><b>108 / 111 同列</b></article>
+</section>
+<p>每组取 111 个不同汉字放在同一缩进的行首，计算第一列深色像素在 x = 360 的个数。原版分布在 359 至 362，校正后仅“换、们、低”落在 359，其余都在 360。校正前后，111 行从第二个字开始的像素逐一相同。<a href="ink.csv">逐字测量</a> · <a href="metrics.log">字宽记录</a> · <a href="guide.png">应用内参考线</a></p>
+<h2>一万块混合文档</h2>
+<div><table>
+<tr><th>模式</th><th>峰值中位数 MB</th><th>最高 MB</th><th>滚动 CPU ms</th><th>滚动 P95 ms</th><th>输入 P95 ms</th></tr>
+<tr><td>原版</td><td>16.57</td><td>19.12</td><td>285.9</td><td>2.258</td><td>0.109</td></tr>
+<tr><td>苹方简体</td><td>16.73</td><td>16.76</td><td>262.0</td><td>1.829</td><td>0.103</td></tr>
+<tr><td>思源黑体</td><td>16.70</td><td>17.01</td><td>300.7</td><td>2.502</td><td>0.092</td></tr>
+<tr><td>苹方校正</td><td>16.76</td><td>20.37</td><td>287.3</td><td>1.832</td><td>0.108</td></tr>
+</table></div>
+<p>macOS 原生测试窗口，1190 × 785，1×。每组四轮，每轮包含 90 次输入或退格、180 步滚动及跳转。除最高值外均取四轮中位数。CPU 为滚动区间累计进程时间。输入与滚动计时到同步绘制返回，未计入选词、硬件与屏幕刷新。内存按进程物理占用高水位计算，单位为十进制 MB。<a href="performance.csv">四轮记录</a></p>
+<p>另做一次 1,800 步连续滚动对照。原版峰值 21.17 MB，校正版 16.24 MB。累计滚动 CPU 分别为 2,251 ms 和 2,188 ms。单次结果存在波动，校正版短测也有一次超过 20 MB。<a href="long-performance.csv">长测记录</a></p>
+</main>
+</html>

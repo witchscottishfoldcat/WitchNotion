@@ -1,0 +1,115 @@
+[workspace]
+resolver = "3"
+members = ["vendor/gpdoc/crates/*", "vendor/gpdoc/plugins/*"]
+default-members = ["."]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+readme = "vendor/gpdoc/README.md"
+documentation = "https://gpdoc.dev/docs/quickstart/"
+homepage = "https://gpdoc.dev"
+repository = "https://github.com/hhhjin/gpdoc"
+
+[workspace.dependencies]
+gpui-icons = "0.7"
+gpui = { version = "=0.3.0", default-features = false }
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "wayland", "x11"] }
+gpui-browser = { package = "gpui-unofficial", version = "=1.29.1", default-features = false }
+# Shared dependencies keep plugin-to-plugin edges headless. GUI apps enable crate defaults.
+gpdoc = { path = "vendor/gpdoc/crates/gpdoc", version = "0.4.0", default-features = false }
+gpdoc-core = { path = "vendor/gpdoc/crates/gpdoc-core", version = "0.4.0" }
+gpdoc-plugin-blockquote = { path = "vendor/gpdoc/plugins/blockquote", version = "0.4.0", default-features = false }
+gpdoc-plugin-bold = { path = "vendor/gpdoc/plugins/bold", version = "0.4.0", default-features = false }
+gpdoc-plugin-bubble-menu = { path = "vendor/gpdoc/plugins/bubble-menu", version = "0.3.0" }
+gpdoc-plugin-bullet-list = { path = "vendor/gpdoc/plugins/bullet-list", version = "0.3.0", default-features = false }
+gpdoc-plugin-code-block = { path = "vendor/gpdoc/plugins/code-block", version = "0.4.0", default-features = false }
+gpdoc-plugin-columns = { path = "vendor/gpdoc/plugins/columns", version = "0.2.0", default-features = false }
+gpdoc-plugin-details = { path = "vendor/gpdoc/plugins/details", version = "0.4.0", default-features = false }
+gpdoc-plugin-drag-handle = { path = "vendor/gpdoc/plugins/drag-handle", version = "0.4.0" }
+gpdoc-plugin-drop-cursor = { path = "vendor/gpdoc/plugins/drop-cursor", version = "0.3.0" }
+gpdoc-plugin-file-handler = { path = "vendor/gpdoc/plugins/file-handler", version = "0.3.0" }
+gpdoc-plugin-gap-cursor = { path = "vendor/gpdoc/plugins/gap-cursor", version = "0.3.0" }
+gpdoc-plugin-hard-break = { path = "vendor/gpdoc/plugins/hard-break", version = "0.3.0" }
+gpdoc-plugin-heading = { path = "vendor/gpdoc/plugins/heading", version = "0.4.0", default-features = false }
+gpdoc-plugin-highlight = { path = "vendor/gpdoc/plugins/highlight", version = "0.4.0", default-features = false }
+gpdoc-plugin-horizontal-rule = { path = "vendor/gpdoc/plugins/horizontal-rule", version = "0.4.0", default-features = false }
+gpdoc-plugin-image = { path = "vendor/gpdoc/plugins/image", version = "0.3.0", default-features = false }
+gpdoc-plugin-inline-code = { path = "vendor/gpdoc/plugins/inline-code", version = "0.3.0", default-features = false }
+gpdoc-plugin-italic = { path = "vendor/gpdoc/plugins/italic", version = "0.3.0", default-features = false }
+gpdoc-plugin-link = { path = "vendor/gpdoc/plugins/link", version = "0.4.0", default-features = false }
+gpdoc-plugin-list-item = { path = "vendor/gpdoc/plugins/list-item", version = "0.4.0", default-features = false }
+gpdoc-plugin-list-keymap = { path = "vendor/gpdoc/plugins/list-keymap", version = "0.3.0" }
+gpdoc-plugin-mathematics = { path = "vendor/gpdoc/plugins/mathematics", version = "0.3.0", default-features = false }
+gpdoc-plugin-mention = { path = "vendor/gpdoc/plugins/mention", version = "0.3.0", default-features = false }
+gpdoc-plugin-box-selection = { path = "vendor/gpdoc/plugins/box-selection", version = "0.3.0" }
+gpdoc-plugin-node-range = { path = "vendor/gpdoc/plugins/node-range", version = "0.3.0" }
+gpdoc-plugin-ordered-list = { path = "vendor/gpdoc/plugins/ordered-list", version = "0.3.0", default-features = false }
+gpdoc-plugin-paragraph = { path = "vendor/gpdoc/plugins/paragraph", version = "0.3.0", default-features = false }
+gpdoc-plugin-placeholder = { path = "vendor/gpdoc/plugins/placeholder", version = "0.3.0" }
+gpdoc-plugin-strike = { path = "vendor/gpdoc/plugins/strike", version = "0.3.0", default-features = false }
+gpdoc-plugin-subscript = { path = "vendor/gpdoc/plugins/subscript", version = "0.3.0", default-features = false }
+gpdoc-plugin-slash-command = { path = "vendor/gpdoc/plugins/slash-command", version = "0.3.0", default-features = false }
+gpdoc-plugin-suggestion = { path = "vendor/gpdoc/plugins/suggestion", version = "0.4.0", default-features = false }
+gpdoc-plugin-superscript = { path = "vendor/gpdoc/plugins/superscript", version = "0.3.0", default-features = false }
+gpdoc-plugin = { path = "vendor/gpdoc/crates/gpdoc-plugin", version = "0.4.0" }
+gpdoc-plugin-table = { path = "vendor/gpdoc/plugins/table", version = "0.4.0", default-features = false }
+gpdoc-plugin-task-list = { path = "vendor/gpdoc/plugins/task-list", version = "0.3.0", default-features = false }
+gpdoc-plugin-underline = { path = "vendor/gpdoc/plugins/underline", version = "0.3.0", default-features = false }
+
+[package]
+name = "witchnotion"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+serde_json = "1"
+gpdoc-plugin-file-handler.workspace = true
+image = {version = "0.25",default-features = false,features = ["png","jpeg","webp","gif","tiff"]}
+gpui_platform = { workspace = true, features = ["runtime_shaders"] }
+
+gpdoc-core.workspace = true
+gpui-icons.workspace = true
+gpdoc = { workspace = true, default-features = true }
+gpui.workspace = true
+gpdoc-plugin-blockquote = { workspace = true, default-features = true }
+gpdoc-plugin-bold = { workspace = true, default-features = true }
+gpdoc-plugin-bubble-menu.workspace = true
+gpdoc-plugin-bullet-list = { workspace = true, default-features = true }
+gpdoc-plugin-code-block = { workspace = true, default-features = true }
+gpdoc-plugin-columns = { workspace = true, default-features = true }
+gpdoc-plugin-details = { workspace = true, default-features = true }
+gpdoc-plugin-drag-handle.workspace = true
+gpdoc-plugin-drop-cursor.workspace = true
+gpdoc-plugin-gap-cursor.workspace = true
+gpdoc-plugin-hard-break.workspace = true
+gpdoc-plugin-heading = { workspace = true, default-features = true }
+gpdoc-plugin-highlight = { workspace = true, default-features = true }
+gpdoc-plugin-horizontal-rule = { workspace = true, default-features = true }
+gpdoc-plugin-image = { workspace = true, default-features = true }
+gpdoc-plugin-inline-code = { workspace = true, default-features = true }
+gpdoc-plugin-italic = { workspace = true, default-features = true }
+gpdoc-plugin-link = { workspace = true, default-features = true }
+gpdoc-plugin-list-item = { workspace = true, default-features = true }
+gpdoc-plugin-list-keymap.workspace = true
+gpdoc-plugin-mathematics = { workspace = true, default-features = true }
+gpdoc-plugin-mention = { workspace = true, default-features = true }
+gpdoc-plugin-box-selection.workspace = true
+gpdoc-plugin-node-range.workspace = true
+gpdoc-plugin-ordered-list = { workspace = true, default-features = true }
+gpdoc-plugin-paragraph = { workspace = true, default-features = true }
+gpdoc-plugin-placeholder.workspace = true
+gpdoc-plugin-strike = { workspace = true, default-features = true }
+gpdoc-plugin-subscript = { workspace = true, default-features = true }
+gpdoc-plugin-slash-command = { workspace = true, default-features = true }
+gpdoc-plugin-superscript = { workspace = true, default-features = true }
+gpdoc-plugin-table = { workspace = true, default-features = true }
+gpdoc-plugin-task-list = { workspace = true, default-features = true }
+gpdoc-plugin-underline = { workspace = true, default-features = true }
+
+[dev-dependencies]
+gpui = {workspace=true,features=["test-support"]}
+
+[features]
+probe = []

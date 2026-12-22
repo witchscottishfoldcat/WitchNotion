@@ -1,0 +1,3 @@
+[submodule "WitchUI"]
+	path = WitchUI
+	url = https://github.com/witchscottishfoldcat/WitchUI.git

@@ -1,0 +1,41 @@
+/target/
+.DS_Store
+/dist/
+
+# Rust, Python and platform build products
+target/
+__pycache__/
+.ruff_cache/
+*.pyc
+*.app/
+*.exe
+*.dylib
+*.pdb
+
+# Local workspaces, notes and backup generations
+/Notes/
+/Backups/
+/SyncHistory/
+/CURRENT
+/generation-*/
+.witchnotion/
+*.sqlite3
+*.sqlite3-*
+*.sqlite
+*.sqlite-*
+*.wnbackup
+workspace.lock
+vault.lock
+preferences.json
+
+# Environment and signing credentials
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.key
+*.pem
+
+# Archived research bundles and duplicate WitchUI source snapshots
+/docs/*.zip

@@ -1,0 +1,41 @@
+verified <temporary>/clean
+verified <temporary>/rebuilt
+verified <temporary>/migrated
+clean
+ok
+1|7|0|64
+2|6|0|64
+3|10000|0|64
+4|50000|0|64
+exported <temporary>/clean/garden.md
+exported <temporary>/clean/city.md
+GARDEN AND 50000 BYTE CHECK OK
+rebuilt
+ok
+1|7|0|64
+2|6|0|64
+3|10000|0|64
+4|50000|0|64
+exported <temporary>/rebuilt/garden.md
+exported <temporary>/rebuilt/city.md
+GARDEN AND 50000 BYTE CHECK OK
+migrated
+ok
+1|7|0|64
+2|6|0|64
+3|10000|0|64
+4|50000|0|64
+exported <temporary>/migrated/garden.md
+exported <temporary>/migrated/city.md
+GARDEN AND 50000 BYTE CHECK OK
+NATIVE STRUCTURE AND LINKS MATCH
+exported <temporary>/M1-before.md
+M1 2
+verified <temporary>/M1-copy
+exported <temporary>/M1-after.md
+M1 CHECKED no changes to original db and identical exported bytes
+exported <temporary>/M3-before.md
+M3 3
+verified <temporary>/M3-copy
+exported <temporary>/M3-after.md
+M3 CHECKED no changes to original db and identical exported bytes

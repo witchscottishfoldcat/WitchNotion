@@ -1,0 +1,25 @@
+[package]
+name = "gpdoc-plugin-list-item"
+version = "0.4.0"
+edition.workspace = true
+documentation.workspace = true
+homepage.workspace = true
+repository.workspace = true
+license.workspace = true
+readme.workspace = true
+description = "List item plugin for the gpdoc rich-text editor"
+
+[features]
+default = ["gpui"]
+gpui = ["dep:gpdoc", "dep:gpui", "dep:gpui-browser"]
+
+[dependencies]
+gpdoc = { workspace = true, features = ["gpui"], optional = true }
+regex = "1"
+gpdoc-plugin.workspace = true
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+gpui = { workspace = true, optional = true }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+gpui-browser = { workspace = true, optional = true }

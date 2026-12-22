@@ -1,0 +1,241 @@
+[
+  {
+    "uid": 701,
+    "kind": "P",
+    "cells": [
+      {
+        "s": "清晨看睡莲，午后去温室听雨。",
+        "runs": [
+          {
+            "a": 3,
+            "b": 5,
+            "flags": 1,
+            "color": 3440977
+          },
+          {
+            "a": 9,
+            "b": 11,
+            "flags": 8,
+            "color": 2388906
+          }
+        ],
+        "checked": false,
+        "depth": 0
+      }
+    ],
+    "open": false,
+    "extras": null
+  },
+  {
+    "uid": 702,
+    "kind": {
+      "Columns": 2
+    },
+    "cells": [
+      {
+        "s": "路线\n从东门入园，沿水岸向北走。\n过木桥，右手边是睡莲池。",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      },
+      {
+        "s": "随身清单\n☐ 相机和备用电池\n☐ 雨伞和速写本",
+        "runs": [],
+        "checked": false,
+        "depth": 0,
+        "content": [
+          {
+            "uid": 7021,
+            "kind": "P",
+            "cells": [
+              {
+                "s": "随身清单",
+                "runs": [],
+                "checked": false,
+                "depth": 0
+              }
+            ],
+            "open": false,
+            "extras": null
+          },
+          {
+            "uid": 7022,
+            "kind": "Tasks",
+            "cells": [
+              {
+                "s": "相机和备用电池",
+                "runs": [],
+                "checked": false,
+                "depth": 0
+              },
+              {
+                "s": "雨伞和速写本",
+                "runs": [],
+                "checked": false,
+                "depth": 0
+              }
+            ],
+            "open": false,
+            "extras": null
+          }
+        ]
+      }
+    ],
+    "open": false,
+    "extras": {
+      "widths": [
+        0.54,
+        0.46
+      ],
+      "merges": [],
+      "language": "",
+      "image": null
+    }
+  },
+  {
+    "uid": 703,
+    "kind": "H2",
+    "cells": [
+      {
+        "s": "今日安排",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      }
+    ],
+    "open": false,
+    "extras": null
+  },
+  {
+    "uid": 704,
+    "kind": "Table",
+    "cells": [
+      {
+        "s": "上午 · 沿湖散步",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      },
+      {
+        "s": "",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      },
+      {
+        "s": "",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      },
+      {
+        "s": "09:00",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      },
+      {
+        "s": "睡莲池",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      },
+      {
+        "s": "画一片浮叶",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      },
+      {
+        "s": "10:30",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      },
+      {
+        "s": "林间小路",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      },
+      {
+        "s": "听鸟鸣",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      },
+      {
+        "s": "14:00",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      },
+      {
+        "s": "雨林温室",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      },
+      {
+        "s": "收集叶片的形状",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      }
+    ],
+    "open": false,
+    "extras": {
+      "widths": [
+        0.22,
+        0.32,
+        0.46
+      ],
+      "merges": [
+        [
+          0,
+          0,
+          0,
+          2
+        ]
+      ],
+      "language": "",
+      "image": null
+    }
+  },
+  {
+    "uid": 705,
+    "kind": "Quote",
+    "cells": [
+      {
+        "s": "双击分栏进入内部编辑，试着添加一条待办。",
+        "runs": [],
+        "checked": false,
+        "depth": 0
+      }
+    ],
+    "open": false,
+    "extras": null
+  },
+  {
+    "uid": 706,
+    "kind": "P",
+    "cells": [
+      {
+        "s": "回到行程开头",
+        "runs": [],
+        "checked": false,
+        "depth": 0,
+        "annotations": [
+          {
+            "a": 0,
+            "b": 6,
+            "target": "witchnotion://2/701",
+            "mention": true
+          }
+        ]
+      }
+    ],
+    "open": false,
+    "extras": null
+  }
+]
