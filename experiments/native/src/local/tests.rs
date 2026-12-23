@@ -1296,3 +1296,20 @@ fn transient_hover_does_not_accumulate_or_resave_notes() {
     assert!(!frame_requested(&mut a));
     assert!(!a.db.pending());
 }
+
+#[cfg(feature = "mdsync")]
+#[test]
+fn update_settings_are_opt_in_and_persist() {
+    let dir = Temp::new();
+    let mut a = dir.open();
+    assert!(!a.prefs.auto_updates);
+    a.open_settings();
+    pointer(&mut a, Pointer::Down, 300., 477.);
+    pointer(&mut a, Pointer::Up, 300., 477.);
+    assert_eq!(a.settings.as_ref().unwrap().tab, 5);
+    pointer(&mut a, Pointer::Down, 810., 450.);
+    pointer(&mut a, Pointer::Up, 810., 450.);
+    assert!(a.prefs.auto_updates);
+    drop(a);
+    assert!(dir.open().prefs.auto_updates);
+}

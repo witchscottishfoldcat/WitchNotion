@@ -135,14 +135,24 @@ pub(super) struct Settings {
     focus: Option<usize>,
     failed: bool,
 }
-const TABS: &[&str] = &[
-    "通用",
-    "个性化",
-    "编辑器",
-    "数据与备份",
-    "快捷键",
+// A tab always carries its icon and caption so adding a section cannot
+// leave the renderer indexing a shorter parallel array.
+const TABS: &[(&str, Glyph, &str)] = &[
+    (
+        "通用",
+        Glyph::Settings,
+        "管理这个工作空间的启动与显示方式。",
+    ),
+    ("个性化", Glyph::Brush, "选择喜欢的配色和新页面的默认封面。"),
+    ("编辑器", Glyph::Pen, "调整正文的阅读与书写体验。"),
+    ("数据与备份", Glyph::Archive, "笔记和图片保存在本机。"),
+    ("快捷键", Glyph::Keyboard, "常用操作一览。"),
     #[cfg(feature = "mdsync")]
-    "关于与更新",
+    (
+        "关于与更新",
+        Glyph::External,
+        "从 GitHub Releases 获取此设备的稳定版本。",
+    ),
 ];
 const ID: u64 = 50000;
 fn bounds(v: Viewport) -> Rect {
@@ -164,7 +174,7 @@ fn controls(b: Rect, tab: usize, p: Preferences) -> Vec<Button> {
             selected,
         })
     };
-    for (i, &name) in TABS.iter().enumerate() {
+    for (i, &(name, _, _)) in TABS.iter().enumerate() {
         add(
             16.,
             78. + i as f32 * 44.,
@@ -533,23 +543,8 @@ impl Workspace {
             );
             icon(f, Glyph::Settings, b.x + 38., y + 38., a);
             text(f, b.x + 58., y + 23., "设置", 21., INK, true);
-            text(f, x, y + 22., TABS[page.tab], 22., INK, true);
-            text(
-                f,
-                x,
-                y + 55.,
-                [
-                    "管理这个工作空间的启动与显示方式。",
-                    "选择喜欢的配色和新页面的默认封面。",
-                    "调整正文的阅读与书写体验。",
-                    "笔记和图片保存在本机。",
-                    "常用操作一览。",
-                    "从 GitHub Releases 获取此设备的稳定版本。",
-                ][page.tab],
-                13.,
-                MUTED,
-                false,
-            );
+            text(f, x, y + 22., TABS[page.tab].0, 22., INK, true);
+            text(f, x, y + 55., TABS[page.tab].2, 13., MUTED, false);
             f.fill(Rect::new(x, y + 85., 502., 1.), EDGE, 0.);
             match page.tab {
                 #[cfg(feature = "mdsync")]
@@ -689,19 +684,7 @@ impl Workspace {
                         if hot && !c.selected {
                             f.fill(r, HOT, 11.)
                         }
-                        icon(
-                            f,
-                            [
-                                Glyph::Settings,
-                                Glyph::Brush,
-                                Glyph::Pen,
-                                Glyph::Archive,
-                                Glyph::Keyboard,
-                            ][n],
-                            r.x + 20.,
-                            cy,
-                            color,
-                        );
+                        icon(f, TABS[n].1, r.x + 20., cy, color);
                         text(f, r.x + 40., cy - 10., c.label, LABEL, color, c.selected);
                         if page.focus == Some(i) {
                             f.fill(Rect::new(r.x, cy - 7., 3., 14.), a, 1.5);
