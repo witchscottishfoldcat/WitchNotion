@@ -18,6 +18,8 @@ mod storage;
 mod sync_ui;
 mod transitions;
 mod tree;
+#[cfg(feature = "mdsync")]
+mod updates;
 use transitions::Track;
 #[cfg(wn_type_lab)]
 mod type_lab;
@@ -122,6 +124,10 @@ pub fn run_local() -> io::Result<()> {
                 state.db.wake(Box::new(id.notifier()));
                 #[cfg(feature = "mdsync")]
                 state.start_sync(Box::new(id.notifier()));
+                #[cfg(feature = "mdsync")]
+                if state.prefs.auto_updates {
+                    state.updates.start(id, state.db.home.clone(), true)
+                }
                 state
             },
         )?;
@@ -174,6 +180,8 @@ struct Workspace {
     motion: transitions::Motion,
     #[cfg(feature = "mdsync")]
     sync_ui: sync_ui::SyncUi,
+    #[cfg(feature = "mdsync")]
+    updates: updates::Updates,
     #[cfg(feature = "markdown")]
     md_task: Option<md::Task>,
     interaction: blocks::Interaction,
@@ -211,6 +219,8 @@ impl Workspace {
             motion: Default::default(),
             #[cfg(feature = "mdsync")]
             sync_ui: Default::default(),
+            #[cfg(feature = "mdsync")]
+            updates: Default::default(),
             interaction: Default::default(),
             header: Default::default(),
             window: None,
@@ -726,7 +736,9 @@ impl Workspace {
             return update;
         }
         #[cfg(wn_type_lab)]
-        if type_lab::event(self.view, self.gutter(), event) {
+        if option_env!("WN_DISTRIBUTION").is_none()
+            && type_lab::event(self.view, self.gutter(), event)
+        {
             return Update::Redraw;
         }
         let result = self.handle(event);
@@ -818,6 +830,10 @@ impl App for &mut Workspace {
         self.poll_md();
         #[cfg(feature = "mdsync")]
         self.poll_sync();
+        #[cfg(feature = "mdsync")]
+        if self.updates.poll() {
+            self.revision += 1;
+        }
         if !self.drops_ready {
             media::enable_drop();
             self.drops_ready = true;
@@ -841,13 +857,15 @@ impl App for &mut Workspace {
         self.draw_page(f);
         self.draw_workspace(f);
         #[cfg(wn_type_lab)]
-        type_lab::paint(
-            f,
-            self.prefs.palette(),
-            self.gutter(),
-            self.body().0,
-            84. + self.editor.editor.d.inset - self.editor.editor.d.scroll,
-        );
+        if option_env!("WN_DISTRIBUTION").is_none() {
+            type_lab::paint(
+                f,
+                self.prefs.palette(),
+                self.gutter(),
+                self.body().0,
+                84. + self.editor.editor.d.inset - self.editor.editor.d.scroll,
+            );
+        }
         self.paint_controls(f);
         self.draw_floating(f);
         self.draw_picker(f);

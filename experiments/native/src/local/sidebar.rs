@@ -769,6 +769,14 @@ impl Workspace {
             f.fill(r, blend(self.prefs.palette().sidebar, HOT, hot), ROW_RADIUS);
         }
         icon(f, Glyph::Settings, r.x + 18., r.y + 18., ICON);
+        #[cfg(feature = "mdsync")]
+        if self.updates.badge() {
+            f.fill(
+                Rect::new(r.x + 24., r.y + 6., 7., 7.),
+                self.prefs.accent(),
+                3.5,
+            );
+        }
         label(f, r.x + 36., r.y + 8., 44., "设置", LABEL, DARK, false);
     }
     fn draw_top(&self, f: &mut Frame<'_>) {

@@ -8,6 +8,12 @@ WitchNotion 是基于 Rust 和 [WitchUI](https://github.com/witchscottishfoldcat
 
 ![WitchNotion 原生编辑器](docs/WitchNotion-markdown/M4-M5/garden.png)
 
+## 下载安装
+
+[macOS Apple Silicon 版](https://github.com/witchscottishfoldcat/WitchNotion/releases/download/v0.6.0/WitchNotion-0.6.0-macOS-arm64.dmg) · [Windows x64 安装程序](https://github.com/witchscottishfoldcat/WitchNotion/releases/download/v0.6.0/WitchNotion-0.6.0-Windows-x64-Setup.exe) · [安装说明与校验](docs/releases/v0.6.0.md)
+
+Mac 版使用临时签名，未经 Apple 公证。Windows 版未签名。请核对下载来源和校验值。可在「设置 → 关于与更新」检查新版，启动自动检查默认关闭。
+
 ## 获取与运行
 
 使用子模块锁定 WitchUI 0.9.1 的对应提交。已克隆的仓库可以运行 `git submodule update --init --recursive` 补齐依赖。

@@ -18,6 +18,7 @@ pub(crate) struct Preferences {
     pub hide_keys: bool,
     pub minimal_header: bool,
     pub reduce_motion: bool,
+    pub auto_updates: bool,
 }
 #[derive(Clone, Copy)]
 pub(super) struct Palette {
@@ -111,6 +112,12 @@ enum Action {
     Width(usize),
     Minimal,
     Backups,
+    #[cfg(feature = "mdsync")]
+    AutoUpdates,
+    #[cfg(feature = "mdsync")]
+    CheckUpdates,
+    #[cfg(feature = "mdsync")]
+    Releases,
     Reset,
     Close,
 }
@@ -128,7 +135,15 @@ pub(super) struct Settings {
     focus: Option<usize>,
     failed: bool,
 }
-const TABS: [&str; 5] = ["通用", "个性化", "编辑器", "数据与备份", "快捷键"];
+const TABS: &[&str] = &[
+    "通用",
+    "个性化",
+    "编辑器",
+    "数据与备份",
+    "快捷键",
+    #[cfg(feature = "mdsync")]
+    "关于与更新",
+];
 const ID: u64 = 50000;
 fn bounds(v: Viewport) -> Rect {
     Rect::new(
@@ -228,6 +243,20 @@ fn controls(b: Rect, tab: usize, p: Preferences) -> Vec<Button> {
             }
             add(208., 270., 508., 68., Minimal, "简洁页头", p.minimal_header);
         }
+        #[cfg(feature = "mdsync")]
+        5 => {
+            add(212., 184., 238., 43., CheckUpdates, "检查更新", false);
+            add(464., 184., 248., 43., Releases, "GitHub 发布说明", false);
+            add(
+                208.,
+                248.,
+                508.,
+                68.,
+                AutoUpdates,
+                "启动时自动检查更新",
+                p.auto_updates,
+            );
+        }
         3 => add(212., 247., 502., 56., Backups, "打开备份与恢复", false),
         _ => (),
     }
@@ -272,6 +301,24 @@ impl Workspace {
             Cover(i) => prefs.cover = i,
             Size(i) => prefs.size = i,
             Width(i) => prefs.width = i,
+            #[cfg(feature = "mdsync")]
+            AutoUpdates => prefs.auto_updates = !prefs.auto_updates,
+            #[cfg(feature = "mdsync")]
+            CheckUpdates => {
+                if let Some(id) = self.window {
+                    self.updates.start(id, self.db.home.clone(), false);
+                    self.revision += 1;
+                }
+                return;
+            }
+            #[cfg(feature = "mdsync")]
+            Releases => {
+                if updates::releases().is_err() {
+                    self.settings = None;
+                    self.notice("无法打开 GitHub 发布页")
+                }
+                return;
+            }
             Backups => {
                 self.settings = None;
                 self.open_panel(Mode::Backups);
@@ -384,9 +431,22 @@ impl Workspace {
         {
             let id = ax::NodeId(ID + i as u64);
             let mut node = ax::Node::new(ax::Role::Button);
-            node.set_label(c.label);
+            let label = c.label;
+            #[cfg(feature = "mdsync")]
+            let label = if matches!(c.action, Action::CheckUpdates) {
+                self.updates.label()
+            } else {
+                label
+            };
+            node.set_label(label);
             node.add_action(ax::Action::Click);
-            if !matches!(c.action, Action::Close | Action::Reset | Action::Backups) {
+            let toggle = match c.action {
+                Action::Close | Action::Reset | Action::Backups => false,
+                #[cfg(feature = "mdsync")]
+                Action::CheckUpdates | Action::Releases => false,
+                _ => true,
+            };
+            if toggle {
                 node.set_toggled(if c.selected {
                     ax::Toggled::True
                 } else {
@@ -450,6 +510,12 @@ impl Workspace {
         // Position-only changes can reuse the card's existing backing.
         let version = sidebar::stamp((
             0x53u8,
+            #[cfg(feature = "mdsync")]
+            if page.tab == 5 {
+                Some(self.updates.text())
+            } else {
+                None
+            },
             page.tab,
             page.hover,
             page.focus,
@@ -478,6 +544,7 @@ impl Workspace {
                     "调整正文的阅读与书写体验。",
                     "笔记和图片保存在本机。",
                     "常用操作一览。",
+                    "从 GitHub Releases 获取此设备的稳定版本。",
                 ][page.tab],
                 13.,
                 MUTED,
@@ -485,6 +552,28 @@ impl Workspace {
             );
             f.fill(Rect::new(x, y + 85., 502., 1.), EDGE, 0.);
             match page.tab {
+                #[cfg(feature = "mdsync")]
+                5 => {
+                    text(
+                        f,
+                        x,
+                        y + 105.,
+                        concat!("WitchNotion   v", env!("CARGO_PKG_VERSION")),
+                        18.,
+                        INK,
+                        true,
+                    );
+                    text(f, x, y + 141., &self.updates.text(), 14., a, false);
+                    text(
+                        f,
+                        x,
+                        y + 337.,
+                        "下载后请先备份，退出应用再安装。笔记保存在独立目录。",
+                        13.,
+                        MUTED,
+                        false,
+                    );
+                }
                 1 => {
                     text(f, x, y + 96., "主题色", LABEL, INK, true);
                     text(f, x, y + 190., "新页面封面", LABEL, INK, true);
@@ -728,6 +817,57 @@ impl Workspace {
                             },
                         );
                         centered(f, r, c.label, color, c.selected);
+                    }
+                    #[cfg(feature = "mdsync")]
+                    CheckUpdates | Releases => {
+                        let primary = matches!(c.action, CheckUpdates);
+                        if primary {
+                            capsule(f, r, hot, palette);
+                        } else {
+                            f.fill(r, if hot { palette.tint } else { palette.sidebar }, 12.);
+                        }
+                        centered(
+                            f,
+                            r,
+                            if primary {
+                                self.updates.label()
+                            } else {
+                                c.label
+                            },
+                            if primary { SURFACE } else { a },
+                            true,
+                        );
+                    }
+                    #[cfg(feature = "mdsync")]
+                    AutoUpdates => {
+                        if hot {
+                            f.fill(r, palette.sidebar, 10.)
+                        }
+                        text(f, r.x + 6., r.y + 10., c.label, LABEL, INK, true);
+                        text(
+                            f,
+                            r.x + 6.,
+                            r.y + 36.,
+                            "每天最多检查一次，仅在确认后下载。不上传笔记。",
+                            13.,
+                            MUTED,
+                            false,
+                        );
+                        f.fill(
+                            Rect::new(r.x + r.w - 49., cy - 11., 40., 22.),
+                            if c.selected { a } else { 0xb2bab5 },
+                            11.,
+                        );
+                        f.fill(
+                            Rect::new(
+                                r.x + r.w - if c.selected { 29. } else { 47. },
+                                cy - 9.,
+                                18.,
+                                18.,
+                            ),
+                            SURFACE,
+                            9.,
+                        );
                     }
                     Backups => {
                         f.fill(r, if hot { palette.tint } else { palette.sidebar }, 12.);

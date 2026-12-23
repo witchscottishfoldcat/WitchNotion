@@ -57,7 +57,7 @@ if [[ "$mode" != app ]];then
   mv "$stage/$mode.new" "$stage/$mode"
   exit
 fi
-app="$root/dist/$name.app"
+app="${WN_BUNDLE_DIRECTORY:-$root/dist}/$name.app"
 mkdir -p "$app/Contents/"{MacOS,Frameworks,Resources/licenses,Resources/Samples}
 cp "$CARGO_TARGET_DIR/release/editor" "$app/Contents/MacOS/editor.new"
 mv "$app/Contents/MacOS/editor.new" "$app/Contents/MacOS/editor"

@@ -9,7 +9,7 @@
   <a href="https://github.com/witchscottishfoldcat/WitchNotion/actions/workflows/native.yml"><img alt="Native editor CI" src="https://github.com/witchscottishfoldcat/WitchNotion/actions/workflows/native.yml/badge.svg?branch=main"></a>
 </p>
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
+  <a href="#download">Download</a> · <a href="#quick-start">Build from source</a> ·
   <a href="#editing-in-two-apps">Markdown sync</a> ·
   <a href="#performance">Performance</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -21,6 +21,16 @@ Write a note in blocks, edit the same text in Vim, then return to WitchNotion to
 ![A garden journal in WitchNotion with side-by-side notes, a nested checklist, a merged table heading and a block link](docs/screenshots/garden-journal.png)
 
 *Development preview. These screenshots show the native macOS app with sample notes. The interface is currently in Simplified Chinese.*
+
+## Download
+
+| macOS · Apple Silicon | Windows · x64 |
+| --- | --- |
+| [Download WitchNotion 0.6.0 (.dmg)](https://github.com/witchscottishfoldcat/WitchNotion/releases/download/v0.6.0/WitchNotion-0.6.0-macOS-arm64.dmg) | [Download WitchNotion 0.6.0 Setup (.exe)](https://github.com/witchscottishfoldcat/WitchNotion/releases/download/v0.6.0/WitchNotion-0.6.0-Windows-x64-Setup.exe) |
+
+On Mac, drag the app to Applications. On Windows, run Setup and open WitchNotion from Start. The Mac preview is ad-hoc signed without notarization. The Windows installer is unsigned. Read the [installation and verification guide](docs/releases/v0.6.0.md) before installing.
+
+Check for newer versions in **Settings → About & Updates** (设置 → 关于与更新). Startup checks are optional. [Latest release and checksums](https://github.com/witchscottishfoldcat/WitchNotion/releases/latest)
 
 ## What you can do
 

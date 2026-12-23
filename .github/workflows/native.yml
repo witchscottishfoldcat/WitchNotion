@@ -56,3 +56,19 @@ jobs:
         run: cargo +stable test --release --locked --features mdsync --lib local::tests::synced::vim_real_file_saves -- --ignored --exact
       - name: Lint editor and tests
         run: cargo +stable clippy --release --locked --features mdsync --bin editor --lib --tests -- -D warnings
+      - name: Build and test the per-user Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --version=6.4.3 --yes --no-progress
+            if ($LASTEXITCODE) { throw 'Installing Inno Setup failed' }
+          }
+          ./packaging/windows.ps1 -Smoke
+      - name: Save tested Windows installer
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: WitchNotion-Windows-x64
+          path: dist/WitchNotion-*-Windows-x64-Setup.exe
+          if-no-files-found: error
