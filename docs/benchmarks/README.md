@@ -1,6 +1,6 @@
 # Native editor measurements
 
-[Short runs](short.csv) · [Long runs](long.csv) · [Window driver](../../experiments/native/markdown/benchmark.inc) · [Measurement script](../../experiments/native/markdown/bench.py)
+[Short runs](short.csv) · [Long runs](long.csv) · [Window driver](../../tools/macos/benchmark.inc) · [Measurement script](../../tools/bench.py)
 
 These are measurements of the macOS editor, not a performance target for every machine. The test uses a native application window and a separate temporary workspace for each trial. The Windows build runs the same document integrity tests in CI. We have no equivalent Windows window-timing data yet.
 
@@ -8,7 +8,7 @@ These are measurements of the macOS editor, not a performance target for every m
 
 - Apple M6, macOS 27.2.1, arm64, Rust 1.100.1, release profile. The tested repository revision was [6459959](https://github.com/witchscottishfoldcat/WitchNotion/commit/6459959f5399df6601f9daf0b7e267445a9af4ea).
 - One 1,190 × 785 point window. The macOS measurement host uses the Skia text mode with optical alignment. The default Cargo build uses the standard WitchUI host.
-- [Generated UTF-8 documents](../../experiments/native/markdown/fixtures.py) with headings, CJK paragraphs, emoji, inline formatting, nested checklists, quotations, tables, code, links and numbered lists. Files contain 10,000 or 50,000 top-level blocks. They represent text-heavy notes, not image-heavy workspaces.
+- [Generated UTF-8 documents](../../tools/fixtures.py) with headings, CJK paragraphs, emoji, inline formatting, nested checklists, quotations, tables, code, links and numbered lists. Files contain 10,000 or 50,000 top-level blocks. They represent text-heavy notes, not image-heavy workspaces.
 - Three rounds per size and workload. Document order alternates between rounds. The Markdown sync worker is active. Screenshot capture is off.
 
 ## What a trial does
@@ -38,13 +38,12 @@ The main README uses the median of the three per-trial input and scroll percenti
 From the repository root with the WitchUI submodule initialized, Python 3, stable Rust and Xcode Command Line Tools installed, run the following commands in a graphical session.
 
 ```sh
-cd experiments/native
-export WN_SYNC=1 ROUNDS=3
-bash markdown/build.sh test
-python3 markdown/bench.py
-python3 markdown/bench.py --long
+export ROUNDS=3
+bash platform/macos/build.sh test
+python3 tools/bench.py
+python3 tools/bench.py --long
 ```
 
-The script writes `short.csv`, `long.csv` and per-trial logs under `target/wn-sync/` at the repository root. The initial build fetches the pinned SkiaSharp macOS package and checks its SHA-256 digest. Each trial uses a disposable copy of the fixtures.
+The script writes `short.csv`, `long.csv` and per-trial logs under `target/macos/` at the repository root. The initial build fetches the pinned SkiaSharp macOS package and checks its SHA-256 digest. Each trial uses a disposable copy of the fixtures.
 
-[Previous editor measurements](../WitchNotion-markdown/M4-M5/compare-long.csv) include peaks above 23 MB. A single run under 20 MB should not be read as a fixed memory budget.
+[Previous editor measurements](https://github.com/witchscottishfoldcat/WitchNotion/blob/896b657b0f0eb472e7dbbceacf7e3b5899e65e6e/docs/WitchNotion-markdown/M4-M5/compare-long.csv) include peaks above 23 MB. A single run under 20 MB should not be read as a fixed memory budget.

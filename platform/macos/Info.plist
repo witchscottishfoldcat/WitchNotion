@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIconFile</key><string>WitchNotion.icns</string>
+<key>CFBundleExecutable</key><string>editor</string>
+<key>CFBundleIdentifier</key><string>io.github.witchscottishfoldcat.WitchNotion</string>
+<key>CFBundleName</key><string>WitchNotion</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMinimumSystemVersion</key><string>11.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>LSEnvironment</key><dict>
+<key>MallocSpaceEfficient</key><string>1</string>
+<key>MallocMaxMagazines</key><string>1</string>
+<key>MallocNanoZone</key><string>0</string>
+</dict></dict></plist>

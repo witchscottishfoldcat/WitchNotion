@@ -1,4 +1,3 @@
-/target/
 .DS_Store
 /dist/
 
@@ -36,6 +35,3 @@ preferences.json
 *.pfx
 *.key
 *.pem
-
-# Archived research bundles and duplicate WitchUI source snapshots
-/docs/*.zip

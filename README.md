@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="experiments/native/artwork/app-icon.png" width="96" alt="WitchNotion cat in a witch hat">
+  <img src="assets/app-icon.png" width="96" alt="WitchNotion cat in a witch hat">
 </p>
 
 <h1 align="center">WitchNotion</h1>
@@ -9,7 +9,7 @@
   <a href="https://github.com/witchscottishfoldcat/WitchNotion/actions/workflows/native.yml"><img alt="Native editor CI" src="https://github.com/witchscottishfoldcat/WitchNotion/actions/workflows/native.yml/badge.svg?branch=main"></a>
 </p>
 <p align="center">
-  <a href="#download">Download</a> · <a href="#quick-start">Build from source</a> ·
+  <a href="#download">Download</a> · <a href="#quick-start">Quick start</a> · <a href="BUILDING.md">Build guide</a> ·
   <a href="#editing-in-two-apps">Markdown sync</a> ·
   <a href="#performance">Performance</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -42,7 +42,7 @@ Check for newer versions in **Settings → About & Updates** (设置 → 关于�
 
 | Personalization | Conflicting edits |
 | --- | --- |
-| [![Theme colors and cover choices](docs/screenshots/personalization.png)](docs/screenshots/personalization.png) | [![Conflict dialog comparing local and external text and offering to keep both versions](docs/WitchNotion-markdown/M2-M3/conflict.png)](docs/WitchNotion-markdown/M2-M3/conflict.png) |
+| [![Theme colors and cover choices](docs/screenshots/personalization.png)](docs/screenshots/personalization.png) | [![Conflict dialog comparing local and external text and offering to keep both versions](docs/screenshots/conflict.png)](docs/screenshots/conflict.png) |
 
 ## Quick start
 
@@ -51,22 +51,24 @@ Install stable Rust, Git and your platform's native build tools. On macOS, insta
 ```sh
 git clone --recurse-submodules https://github.com/witchscottishfoldcat/WitchNotion.git
 cd WitchNotion
-cargo run --manifest-path experiments/native/Cargo.toml --release --locked --features mdsync --bin editor
+cargo run --release --locked
 ```
 
-The current editor lives in [experiments/native](experiments/native). The root Cargo manifest builds an earlier GPUI experiment. If you cloned without submodules, run `git submodule update --init --recursive` to fetch the pinned version of [WitchUI](https://github.com/witchscottishfoldcat/WitchUI).
+The repository root now builds the full desktop editor with Markdown sync enabled. No feature flags are needed. If you cloned without submodules, run `git submodule update --init --recursive` to fetch the pinned version of [WitchUI](https://github.com/witchscottishfoldcat/WitchUI).
 
-<details>
-<summary>Build the macOS demo with the garden journal and large sample documents</summary>
+## Desktop builds
 
-From the repository root, run the following commands with Python 3 and the native tools installed. The first build downloads and verifies the macOS SkiaSharp library. The demo uses a separate workspace named WitchNotion Motion.
+The [build guide](BUILDING.md) covers clean checkouts, isolated workspaces, package verification and CI. The source tree separates the [editor](src), [native bridges](platform), [bundled content](assets), [packaging scripts](packaging) and [test tools](tools).
 
-```sh
-WN_SYNC=1 WN_MOTION_PREVIEW=1 bash experiments/native/markdown/build.sh app
-open "dist/WitchNotion Motion.app"
-```
+Run the packaging commands from the repository root. Both installers include the journal and the two large Markdown documents for new workspaces.
 
-</details>
+| Target | Command | Additional tools |
+| --- | --- | --- |
+| Apple Silicon macOS | `bash packaging/macos.sh` | Python 3, Xcode command line tools, SkiaSharp downloaded and verified on first build |
+| Windows x64 | `pwsh -File packaging/windows.ps1` | Python 3.11+, MSVC, Windows SDK, Inno Setup 6 |
+| Windows x64 from macOS | `bash tools/windows/cross.sh` | Zig 0.14.1 and the `x86_64-pc-windows-gnu` Rust target. Builds the executable only. |
+
+Run `bash platform/macos/build.sh app` to create the native macOS bundle with the Skia text renderer under `target/macos/`. The regular Cargo build uses the standard WitchUI host. Use a fresh directory with `WITCHNOTION_HOME` to try an isolated workspace.
 
 ## Editing in two apps
 
@@ -109,24 +111,23 @@ Each row summarizes three native window runs on macOS. Peak is the largest macOS
 
 | Layer | Role | Source |
 | --- | --- | --- |
-| Native UI | WitchUI 0.9.1 uses AppKit and Core Graphics on macOS, and Win32, Direct2D and DirectWrite on Windows. The editor owns selection, IME composition and interaction state. | [Host](experiments/native/src/host.rs) · [Motion](experiments/native/src/local/transitions.rs) |
-| Document model | A compact row index addresses immutable Markdown spans and edited blocks. A height index locates the visible range. The macOS renderer reuses unchanged strips. | [Block store](experiments/native/src/store.rs) · [Rendering](experiments/native/src/local/tiles.rs) |
-| Local persistence | The save worker commits edited blocks and the corresponding write-back requests in one SQLite transaction. Search indexes are rebuilt on demand. | [Storage](experiments/native/src/local/storage.rs) |
-| Markdown and sync | The codec preserves unchanged source bytes. A worker checks file changes, compares local and external versions with a shared baseline, and verifies replacements. | [Codec](experiments/native/src/markdown) · [Sync](experiments/native/src/local/storage/sync) |
-| Recovery | A versioned manifest records file sizes and hashes. Restore verifies the files, database and native blocks in a fresh directory before switching workspaces. | [Backup format and restore](experiments/native/src/local/storage/pack.rs) |
+| Native UI | WitchUI 0.9.1 uses AppKit and Core Graphics on macOS, and Win32, Direct2D and DirectWrite on Windows. The editor owns selection, IME composition and interaction state. | [Host](src/host.rs) · [Motion](src/local/transitions.rs) |
+| Document model | A compact row index addresses immutable Markdown spans and edited blocks. A height index locates the visible range. The macOS renderer reuses unchanged strips. | [Block store](src/store.rs) · [Rendering](src/local/tiles.rs) |
+| Local persistence | The save worker commits edited blocks and the corresponding write-back requests in one SQLite transaction. Search indexes are rebuilt on demand. | [Storage](src/local/storage.rs) |
+| Markdown and sync | The codec preserves unchanged source bytes. A worker checks file changes, compares local and external versions with a shared baseline, and verifies replacements. | [Codec](src/markdown) · [Sync](src/local/storage/sync) |
+| Recovery | A versioned manifest records file sizes and hashes. Restore verifies the files, database and native blocks in a fresh directory before switching workspaces. | [Backup format and restore](src/local/storage/pack.rs) |
 
 ## Development
 
 Run these commands from the repository root to build and test the native editor with the locked dependency graph.
 
 ```sh
-cd experiments/native
 cargo fmt --all -- --check
-cargo build --release --locked --features mdsync --bin editor
-cargo test --release --locked --features mdsync --lib
-cargo clippy --release --locked --features mdsync --bin editor --lib --tests -- -D warnings
+cargo build --release --locked --bin editor
+cargo test --release --locked --lib
+cargo clippy --release --locked --bin editor --lib --tests -- -D warnings
 ```
 
-[Native editor CI](.github/workflows/native.yml) also runs the compiled executable against generated Markdown documents, verifies external edits and write-back after reopening, and exercises Vim saves on macOS. These checks cover native builds and data integrity. Interactive typography, IME candidate placement and animation timing still benefit from hands-on testing.
+[Native editor CI](.github/workflows/native.yml) also runs the compiled executable against generated Markdown documents, verifies external edits and write-back after reopening, and exercises Vim saves on macOS. CI also verifies the macOS disk image and tests installation, reinstallation and removal on Windows. Open a successful [workflow run](https://github.com/witchscottishfoldcat/WitchNotion/actions/workflows/native.yml) to download test artifacts. Interactive typography, IME candidate placement and animation timing still benefit from hands-on testing.
 
-[Chinese engineering notes](README.zh-CN.md) · [Storage design](docs/WitchNotion-markdown/README.md) · [Third-party notices](experiments/native/licenses) · [Markdown dependencies](experiments/native/markdown/licenses) · [Sync dependencies](experiments/native/markdown/sync-licenses)
+[中文说明](README.zh-CN.md) · [Backup and installation guide](docs/releases/v0.6.0.md) · [Third-party notices](licenses)

@@ -1,3 +1,0 @@
-blocks,round,first_idle_ms,idle_MB,peak_MB,scroll_cpu_ms,input_p50_ms,input_p95_ms,scroll_p50_ms,scroll_p95_ms,reopen_idle_ms,reopen_peak_MB
-10000,1,762.93408,15.1071,20.6285,3098.29,0.22056,0.39558,1.14008,2.28146,767.16521,16.8274
-50000,1,891.38333,15.4183,21.5951,3152.659,0.19019,0.34458,1.15127,2.23238,772.29271,17.3844

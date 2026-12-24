@@ -1,6 +1,5 @@
-# Preserve byte-for-byte Markdown fixtures and patch context across platforms.
-/docs/WitchNotion-markdown/M1/*.md -text whitespace=-blank-at-eof
-*.patch -text whitespace=-blank-at-eol
+# Keep packaged sample text and native scripts consistent across hosts.
+/assets/samples/*.md -text
 *.csv -text whitespace=cr-at-eol
 *.sh text eol=lf
-*.cmd text eol=crlf
+/tools/windows/zig-cc text eol=lf
