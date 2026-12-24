@@ -23,7 +23,8 @@ hdiutil detach "$mount"
 mounted=0
 codesign --verify --strict --deep "$app"
 editor="$app/Contents/MacOS/editor"
-lipo -verify_arch arm64 "$editor"
+# Xcode 16 treats every argument after -verify_arch as an architecture.
+lipo "$editor" -verify_arch arm64
 export WITCHNOTION_HOME="$work/Test Workspace"
 unset WN_MD_SAMPLES
 "$editor" --md-export 1 "$work/welcome.md"
